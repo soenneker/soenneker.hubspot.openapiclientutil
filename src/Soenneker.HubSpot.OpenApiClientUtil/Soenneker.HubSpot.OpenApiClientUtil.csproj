@@ -46,7 +46,7 @@
     </ItemGroup>
 
     <ItemGroup>
-        <PackageReference Include="Soenneker.HubSpot.Client" Version="11.0.274" />
-        <PackageReference Include="Soenneker.HubSpot.OpenApiClient" Version="11.0.197" />
+        <PackageReference Include="Soenneker.HubSpot.Client" Version="11.0.275" />
+        <PackageReference Include="Soenneker.HubSpot.OpenApiClient" Version="11.0.198" />
     </ItemGroup>
 </Project>
