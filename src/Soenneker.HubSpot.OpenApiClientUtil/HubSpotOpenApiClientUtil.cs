@@ -17,22 +17,22 @@ namespace Soenneker.HubSpot.OpenApiClientUtil;
 /// <inheritdoc cref="IHubSpotOpenApiClientUtil" />
 public sealed class HubSpotOpenApiClientUtil : IHubSpotOpenApiClientUtil
 {
+    private static readonly AnonymousAuthenticationProvider _authenticationProvider = new();
     private readonly SingletonDictionary<HubSpotOpenApiClient> _clients;
     private readonly IConfiguration _configuration;
-    private readonly IHubSpotClientUtil _httpClientUtil;
 
     public HubSpotOpenApiClientUtil(IHubSpotClientUtil httpClientUtil, IConfiguration configuration)
     {
         _configuration = configuration;
-        _httpClientUtil = httpClientUtil;
-        _clients = new SingletonDictionary<HubSpotOpenApiClient>(CreateClient);
+        _clients = new SingletonDictionary<HubSpotOpenApiClient>();
+        _clients.SetInitialization(httpClientUtil, CreateClient);
     }
 
-    private async ValueTask<HubSpotOpenApiClient> CreateClient(string accessToken, CancellationToken token)
+    private static async ValueTask<HubSpotOpenApiClient> CreateClient(IHubSpotClientUtil httpClientUtil, string accessToken, CancellationToken token)
     {
-        HttpClient httpClient = await _httpClientUtil.Get(accessToken, token).NoSync();
+        HttpClient httpClient = await httpClientUtil.Get(accessToken, token).NoSync();
 
-        var requestAdapter = new HttpClientRequestAdapter(new AnonymousAuthenticationProvider(), httpClient: httpClient);
+        var requestAdapter = new HttpClientRequestAdapter(_authenticationProvider, httpClient: httpClient);
 
         return new HubSpotOpenApiClient(requestAdapter);
     }
